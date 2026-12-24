@@ -1,0 +1,2 @@
+description: Use this package when an OAuth 2.0 client is identified by the https URL of a JSON document that describes it: the rules for that URL and that document, from the IETF draft OAuth Client ID Metadata Document.
+class: standard
