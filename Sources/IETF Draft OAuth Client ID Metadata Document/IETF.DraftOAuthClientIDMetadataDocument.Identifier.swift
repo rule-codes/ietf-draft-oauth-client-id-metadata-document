@@ -10,7 +10,7 @@ extension IETF.DraftOAuthClientIDMetadataDocument {
                 throw .syntax
             }
             guard uri.scheme?.value.lowercased() == "https" else { throw .scheme }
-            guard let host = uri.writtenHost, !host.isEmpty else { throw .host }
+            guard let host = uri.writtenHost, !host.text.isEmpty else { throw .host }
             guard uri.userinfo == nil else { throw .userinfo }
             guard !uri.value.contains("#") else { throw .fragment }
             guard let segments = uri.path?.segments, !segments.isEmpty else { throw .path }
