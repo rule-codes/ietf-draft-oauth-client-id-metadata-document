@@ -16,7 +16,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-7591", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
@@ -26,7 +26,7 @@ let package = Package(
             name: "IETF Draft OAuth Client ID Metadata Document",
             dependencies: [
                 .product(name: "Byte", package: "byte"),
-                .product(name: "IETF", package: "ietf"),
+                .product(name: "IETF", package: "ietf-publications"),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "IETF RFC 7591", package: "ietf-rfc-7591"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
