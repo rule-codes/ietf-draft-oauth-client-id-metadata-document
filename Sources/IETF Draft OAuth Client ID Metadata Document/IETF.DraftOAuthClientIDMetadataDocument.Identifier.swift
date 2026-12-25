@@ -13,7 +13,8 @@ extension IETF.DraftOAuthClientIDMetadataDocument {
             guard let host = uri.writtenHost, !host.text.isEmpty else { throw .host }
             guard uri.userinfo == nil else { throw .userinfo }
             guard !uri.value.contains("#") else { throw .fragment }
-            guard let segments = uri.path?.segments, !segments.isEmpty else { throw .path }
+            let segments = uri.path.segments
+            guard !segments.isEmpty else { throw .path }
             let dotted = segments.contains { segment in
                 let written = segment.lowercased().replacing("%2e", with: ".")
                 return written == "." || written == ".."
