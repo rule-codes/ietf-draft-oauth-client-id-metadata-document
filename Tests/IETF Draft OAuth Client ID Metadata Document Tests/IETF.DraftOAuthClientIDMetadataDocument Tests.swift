@@ -15,6 +15,7 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
         "https://client.example.com/client.json",
         "https://client.example.com:8443/a/b",
         "https://client.example.com/client?v=1",
+        "https://client.example.com/%252e/...",
         "HTTPS://client.example.com/client",
     ])
     func `3 a client identifier URL is kept as written`(_ text: String) throws {
@@ -23,13 +24,17 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
 
     @Test(arguments: [
         ("http://client.example.com/client", IETF.DraftOAuthClientIDMetadataDocument.Identifier.Error.scheme),
+        ("https://client.example.com/a b", .syntax),
         ("https:/client", .host),
+        ("https:///client", .host),
         ("https://user@client.example.com/client", .userinfo),
         ("https://client.example.com", .path),
         ("https://client.example.com/", .path),
         ("https://client.example.com/a/../client", .dots),
         ("https://client.example.com/./client", .dots),
         ("https://client.example.com/%2E%2e/client", .dots),
+        ("https://client.example.com/.%2E/client", .dots),
+        ("https://client.example.com/client/%2e", .dots),
         ("https://client.example.com/client#a", .fragment),
         ("https://client.example.com/client#", .fragment),
     ])
@@ -42,6 +47,22 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
         #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.mismatch) { try Self.read("", id: "https://client.example.com:443/client.json") }
         #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.mismatch) {
             try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array("{}".utf8), at: .init(Self.address))
+        }
+    }
+
+    @Test
+    func `4 a document that is not JSON is refused`() {
+        #expect {
+            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array("{".utf8), at: .init(Self.address))
+        } throws: { error in
+            if case .metadata(.invalidJSON) = error as? IETF.DraftOAuthClientIDMetadataDocument.Error { true } else { false }
+        }
+    }
+
+    @Test
+    func `4 a document that is not a JSON object is refused`() {
+        #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.metadata(.notAnObject)) {
+            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array("[]".utf8), at: .init(Self.address))
         }
     }
 
@@ -58,9 +79,15 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
         }
     }
 
-    @Test(arguments: [#"{"kty":"RSA","d":"AQAB"}"#, #"{"kty":"oct","k":"AQAB"}"#, #"{"kty":"EC","d":"AQAB"}"#])
+    @Test(arguments: [#"{"kty":"RSA","d":"AQAB"}"#, #"{"kty":"oct","k":"AQAB"}"#, #"{"kty":"oct"}"#, #"{"kty":"EC","d":"AQAB"}"#])
     func `4.1 private key material is refused`(_ key: String) {
         #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.private) { try Self.read(#","jwks":{"keys":[\#(key)]}"#) }
+    }
+
+    @Test(arguments: [#"{"kty":"RSA","n":"AQAB","e":"AQAB"}"#, "1"])
+    func `4.1 an element of jwks that holds no private key material is accepted`(_ element: String) throws {
+        let document = try Self.read(#","token_endpoint_auth_method":"private_key_jwt","jwks":{"keys":[\#(element)]}"#)
+        #expect(document.methods == ["private_key_jwt"])
     }
 
     @Test
@@ -73,6 +100,17 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
     @Test
     func `5 a document that states no method has the method none`() throws {
         #expect(try Self.read("").methods == ["none"])
+    }
+
+    @Test(arguments: [#""none""#, #"["none",1]"#])
+    func `5 supported methods that are no array of strings are refused`(_ value: String) {
+        #expect(
+            throws: IETF.DraftOAuthClientIDMetadataDocument.Error.metadata(
+                .invalidParameter("token_endpoint_auth_methods_supported", reason: "must be a JSON array of strings")
+            )
+        ) {
+            try Self.read(#","token_endpoint_auth_methods_supported":\#(value)"#)
+        }
     }
 
     @Test

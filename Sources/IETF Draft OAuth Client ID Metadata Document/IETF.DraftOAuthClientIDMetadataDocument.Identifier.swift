@@ -16,7 +16,7 @@ extension IETF.DraftOAuthClientIDMetadataDocument {
             let segments = uri.path.segments
             guard !segments.isEmpty else { throw .path }
             let dotted = segments.contains { segment in
-                let written = segment.lowercased().replacing("%2e", with: ".")
+                let written = IETF.RFC.`3986`.normalizePercentEncoding(segment)
                 return written == "." || written == ".."
             }
             guard !dotted else { throw .dots }
