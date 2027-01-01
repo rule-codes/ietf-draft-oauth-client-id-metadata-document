@@ -35,7 +35,8 @@ let package = Package(
         .testTarget(
             name: "IETF Draft OAuth Client ID Metadata Document Tests",
             dependencies: [
-                .target(name: "IETF Draft OAuth Client ID Metadata Document")
+                .product(name: "Byte", package: "byte"),
+                .target(name: "IETF Draft OAuth Client ID Metadata Document"),
             ]
         ),
     ],

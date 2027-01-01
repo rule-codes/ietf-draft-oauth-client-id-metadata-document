@@ -1,3 +1,4 @@
+import Byte
 import IETF_Draft_OAuth_Client_ID_Metadata_Document
 import Testing
 
@@ -6,7 +7,7 @@ struct `IETF.DraftOAuthClientIDMetadataDocument Tests` {
     static let address = "https://client.example.com/client.json"
 
     static func read(_ members: String, id: String = address) throws -> IETF.DraftOAuthClientIDMetadataDocument {
-        try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array(#"{"client_id":"\#(id)"\#(members)}"#.utf8), at: .init(address))
+        try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array(utf8: #"{"client_id":"\#(id)"\#(members)}"#), at: .init(address))
     }
 }
 
@@ -46,14 +47,14 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
     func `4 the client_id is the URL by simple string comparison`() throws {
         #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.mismatch) { try Self.read("", id: "https://client.example.com:443/client.json") }
         #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.mismatch) {
-            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array("{}".utf8), at: .init(Self.address))
+            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array(utf8: "{}"), at: .init(Self.address))
         }
     }
 
     @Test
     func `4 a document that is not JSON is refused`() {
         #expect {
-            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array("{".utf8), at: .init(Self.address))
+            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array(utf8: "{"), at: .init(Self.address))
         } throws: { error in
             if case .metadata(.invalidJSON) = error as? IETF.DraftOAuthClientIDMetadataDocument.Error { true } else { false }
         }
@@ -62,7 +63,7 @@ extension `IETF.DraftOAuthClientIDMetadataDocument Tests` {
     @Test
     func `4 a document that is not a JSON object is refused`() {
         #expect(throws: IETF.DraftOAuthClientIDMetadataDocument.Error.metadata(.notAnObject)) {
-            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array("[]".utf8), at: .init(Self.address))
+            try IETF.DraftOAuthClientIDMetadataDocument(decoding: Array(utf8: "[]"), at: .init(Self.address))
         }
     }
 

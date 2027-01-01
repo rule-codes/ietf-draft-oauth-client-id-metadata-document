@@ -7,11 +7,11 @@ extension IETF {
         public let metadata: IETF.RFC.`7591`.Metadata
         public let methods: [String]
 
-        public init(decoding bytes: some Swift::Sequence<UInt8>, at identifier: Identifier) throws(Error) {
+        public init(decoding bytes: some Swift::Sequence<Byte>, at identifier: Identifier) throws(Error) {
             let bytes = Array(bytes)
             let value: IETF.RFC.`8259`.Value
             do throws(IETF.RFC.`8259`.Error) {
-                value = try IETF.RFC.`8259`.Decode.parse(bytes.map { Byte(bitPattern: $0) })
+                value = try IETF.RFC.`8259`.Decode.parse(bytes)
             } catch {
                 throw .metadata(.invalidJSON(error))
             }
